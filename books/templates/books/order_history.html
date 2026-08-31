@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}My Orders — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="shelf-label">Your history</div>
+  <h1 class="mb-4">My orders</h1>
+
+  {% if orders %}
+    {% for order in orders %}
+      <div class="card-panel p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+          <div>
+            <a href="{% url 'order_detail' order.order_id %}" class="fw-bold">{{ order.order_id }}</a>
+            <p class="small text-muted mb-0">Placed on {{ order.created_at|date:"d M Y, h:i A" }} · {{ order.items.count }} item{{ order.items.count|pluralize }}</p>
+          </div>
+          <div class="text-end">
+            <span class="badge bg-{% if order.order_status == 'delivered' %}success{% elif order.order_status == 'cancelled' %}danger{% else %}warning text-dark{% endif %}">
+              {{ order.get_order_status_display }}
+            </span>
+            <p class="fw-bold mb-0 mt-1">₹{{ order.total_amount|intcomma }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="text-center py-5">
+      <h3>No orders yet.</h3>
+      <a href="{% url 'book_list' %}" class="btn btn-amber">Start shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

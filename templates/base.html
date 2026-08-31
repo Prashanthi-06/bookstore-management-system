@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Chapter & Verse Bookstore{% endblock %}</title>
+  <meta name="description" content="Chapter & Verse — an independent online bookstore. Browse, review, and order books across every genre.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<header class="site-header sticky-top">
+  <nav class="navbar navbar-expand-lg navbar-dark container py-2">
+    <a class="navbar-brand brand-mark" href="{% url 'home' %}">Chapter <span class="brand-accent">&amp;</span> Verse</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'book_list' %}">Browse Books</a></li>
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'wishlist' %}">Wishlist</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'order_history' %}">My Orders</a></li>
+        {% endif %}
+      </ul>
+      <form class="d-flex search-bar me-lg-3 mb-2 mb-lg-0" action="{% url 'book_list' %}" method="get" role="search">
+        <input class="form-control form-control-sm" type="search" name="q" placeholder="Search title or author…" aria-label="Search books" value="{{ request.GET.q }}">
+      </form>
+      <ul class="navbar-nav align-items-lg-center gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link position-relative" href="{% url 'cart' %}" aria-label="Cart">
+            Cart
+            {% if nav_cart_count %}
+              <span class="badge rounded-pill cart-badge ms-1">{{ nav_cart_count }}</span>
+            {% endif %}
+          </a>
+        </li>
+        {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              {{ user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+              <li><a class="dropdown-item" href="{% url 'profile' %}">Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'order_history' %}">Order history</a></li>
+              {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form action="{% url 'logout' %}" method="post" class="px-3">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item px-0">Log out</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
+          <li class="nav-item"><a class="btn btn-amber btn-sm ms-lg-2" href="{% url 'register' %}">Sign up</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+  <div class="container mt-3">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show alert-auto-dismiss" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer mt-5 py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <p class="brand-mark mb-2" style="font-size:1.3rem;">Chapter <span class="brand-accent">&amp;</span> Verse</p>
+        <p class="small mb-0">An independent online bookstore built for readers who like a good catalog card as much as a good story.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Shop</h6>
+        <ul class="list-unstyled small">
+          <li><a href="{% url 'book_list' %}">All books</a></li>
+          <li><a href="{% url 'book_list' %}?sort=newest">New arrivals</a></li>
+          <li><a href="{% url 'cart' %}">Your cart</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Account</h6>
+        <ul class="list-unstyled small">
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'profile' %}">Profile</a></li>
+            <li><a href="{% url 'order_history' %}">Orders</a></li>
+            <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+          {% else %}
+            <li><a href="{% url 'login' %}">Log in</a></li>
+            <li><a href="{% url 'register' %}">Create account</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6>Task</h6>
+        <p class="small mb-0">Virtual Python Full Stack Internship — Task PY-EC-003 — Data Alcott Systems.</p>
+      </div>
+    </div>
+    <hr class="border-secondary my-4">
+    <p class="small mb-0 text-center">&copy; {% now "Y" %} Chapter &amp; Verse Bookstore. Built with Django &amp; MySQL.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

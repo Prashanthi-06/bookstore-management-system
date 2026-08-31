@@ -1,0 +1,53 @@
+{% load humanize %}
+<div class="catalog-card">
+  {% if book.is_bestseller %}
+    <span class="stamp-badge">Bestseller</span>
+  {% elif book.is_featured %}
+    <span class="stamp-badge featured">Featured</span>
+  {% elif book.is_low_stock %}
+    <span class="stamp-badge low-stock">Only {{ book.stock }} left</span>
+  {% endif %}
+
+  <a href="{% url 'book_detail' book.slug %}">
+    {% if book.image %}
+      <img src="{{ book.image.url }}" alt="Cover of {{ book.title }}" class="catalog-cover">
+    {% else %}
+      <div class="catalog-cover-placeholder">{{ book.title }}</div>
+    {% endif %}
+  </a>
+
+  <div class="card-body">
+    <div class="shelf-label" style="font-size:.68rem;">{{ book.genre.name }}</div>
+    <h3 class="catalog-title">
+      <a href="{% url 'book_detail' book.slug %}" class="text-decoration-none" style="color:inherit;">{{ book.title }}</a>
+    </h3>
+    <p class="catalog-author">by {{ book.author.name }}</p>
+
+    {% if book.total_reviews %}
+      <p class="small rating-stars mb-1" aria-label="Rated {{ book.average_rating }} out of 5">
+        {% for i in "12345" %}{% if forloop.counter <= book.average_rating|floatformat:"0" %}★{% else %}☆{% endif %}{% endfor %}
+        <span class="text-muted">({{ book.total_reviews }})</span>
+      </p>
+    {% else %}
+      <p class="small text-muted mb-1">No reviews yet</p>
+    {% endif %}
+
+    <p class="catalog-price mb-2">
+      {% if book.has_discount %}
+        <span class="strike">₹{{ book.price|intcomma }}</span>
+        <span class="now">₹{{ book.discount_price|intcomma }}</span>
+      {% else %}
+        ₹{{ book.price|intcomma }}
+      {% endif %}
+    </p>
+
+    {% if book.is_in_stock %}
+      <form action="{% url 'cart_add' book.slug %}" method="post" class="d-grid">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-ink btn-sm">Add to cart</button>
+      </form>
+    {% else %}
+      <button class="btn btn-sm btn-secondary w-100" disabled>Out of stock</button>
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Wishlist — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="shelf-label">Saved for later</div>
+  <h1 class="mb-4">Wishlist</h1>
+
+  {% if items %}
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+      {% for item in items %}
+        <div class="col">{% include 'books/_book_card.html' with book=item.book %}</div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <h3>Nothing saved yet.</h3>
+      <p class="text-muted">Tap the heart on any book to save it for later.</p>
+      <a href="{% url 'book_list' %}" class="btn btn-amber">Browse books</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

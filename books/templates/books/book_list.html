@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Browse Books — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="shelf-label">Card catalog</div>
+  <h1 class="mb-4">Browse books</h1>
+
+  <div class="row">
+    <aside class="col-lg-3 mb-4">
+      <div class="card-panel p-3 mb-3">
+        <h6 class="text-uppercase small fw-bold mb-3">Genres</h6>
+        <a href="?{% if query %}q={{ query }}&{% endif %}" class="genre-chip d-inline-block mb-1 {% if not current_genre %}active{% endif %}">All</a>
+        {% for genre in genres %}
+          <a href="?genre={{ genre.slug }}{% if query %}&q={{ query }}{% endif %}"
+             class="genre-chip d-inline-block mb-1 {% if current_genre == genre.slug %}active{% endif %}">{{ genre.name }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="card-panel p-3">
+        <h6 class="text-uppercase small fw-bold mb-3">Price range</h6>
+        <form method="get" class="row g-2">
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% if current_genre %}<input type="hidden" name="genre" value="{{ current_genre }}">{% endif %}
+          <div class="col-6">
+            <label class="form-label small">Min ₹</label>
+            <input type="number" name="min_price" class="form-control form-control-sm" value="{{ request.GET.min_price }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label small">Max ₹</label>
+            <input type="number" name="max_price" class="form-control form-control-sm" value="{{ request.GET.max_price }}">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-outline-ink btn-sm w-100 mt-1" type="submit">Apply</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <p class="text-muted mb-0">{{ page_obj.paginator.count }} book{{ page_obj.paginator.count|pluralize }} found{% if query %} for "{{ query }}"{% endif %}</p>
+        <form method="get" class="d-flex align-items-center gap-2">
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% if current_genre %}<input type="hidden" name="genre" value="{{ current_genre }}">{% endif %}
+          <label for="sort" class="small text-muted mb-0">Sort by</label>
+          <select name="sort" id="sort" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+            <option value="" {% if not current_sort %}selected{% endif %}>Newest</option>
+            <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+            <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+            <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Highest rated</option>
+          </select>
+        </form>
+      </div>
+
+      {% if books %}
+        <div class="row row-cols-2 row-cols-md-3 g-4">
+          {% for book in books %}
+            <div class="col">{% include 'books/_book_card.html' %}</div>
+          {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+          <nav class="mt-5" aria-label="Book pagination">
+            <ul class="pagination justify-content-center">
+              {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if current_genre %}&genre={{ current_genre }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">Previous</a></li>
+              {% endif %}
+              {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+                  <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if current_genre %}&genre={{ current_genre }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">{{ num }}</a>
+                </li>
+              {% endfor %}
+              {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if current_genre %}&genre={{ current_genre }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">Next</a></li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="text-center py-5">
+          <h3>No books matched your search.</h3>
+          <p class="text-muted">Try a different keyword or clear your filters.</p>
+          <a href="{% url 'book_list' %}" class="btn btn-outline-ink">Clear filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

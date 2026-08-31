@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chapter & Verse — An Independent Online Bookstore{% endblock %}
+
+{% block content %}
+
+<section class="hero py-5">
+  <div class="container py-4">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="hero-stamp mb-3 d-inline-block">Now stocking 20+ titles</span>
+        <h1 class="fw-semibold mt-3 mb-3">Every book has a card. Every card tells you where to find the story.</h1>
+        <p class="lede mb-4">Browse our catalog by genre, track down out-of-print favourites, and check out in a few clicks — with real inventory, real reviews, and a wishlist for the ones you're not ready to buy yet.</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'book_list' %}" class="btn btn-amber btn-lg px-4">Browse the catalog</a>
+          <a href="{% url 'book_list' %}?sort=rating" class="btn btn-outline-light btn-lg px-4">Top rated books</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+
+  {% if genres %}
+    <div class="mb-5 text-center">
+      {% for genre in genres %}
+        <a href="{% url 'book_list' %}?genre={{ genre.slug }}" class="genre-chip">{{ genre.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if featured_books %}
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <div>
+        <div class="shelf-label">On the front table</div>
+        <h2>Featured books</h2>
+      </div>
+      <a href="{% url 'book_list' %}" class="d-none d-md-inline">See all &rarr;</a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+      {% for book in featured_books %}
+        <div class="col">{% include 'books/_book_card.html' %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if bestsellers %}
+  <section class="mb-5">
+    <div class="shelf-label">Flying off the shelf</div>
+    <h2 class="mb-3">Bestsellers</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+      {% for book in bestsellers %}
+        <div class="col">{% include 'books/_book_card.html' %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if new_arrivals %}
+  <section class="mb-4">
+    <div class="shelf-label">Just catalogued</div>
+    <h2 class="mb-3">New arrivals</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
+      {% for book in new_arrivals %}
+        <div class="col">{% include 'books/_book_card.html' %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if not featured_books and not bestsellers and not new_arrivals %}
+    <div class="text-center py-5">
+      <h2>The shelves are empty — for now.</h2>
+      <p class="text-muted">Add books through the <a href="{% url 'admin:index' %}">admin panel</a>, or run <code>python manage.py seed_books</code> to load sample inventory.</p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="mx-auto card-panel p-4" style="max-width:480px;">
+    <div class="shelf-label">Join us</div>
+    <h1 class="mb-4 fs-2">Create your account</h1>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">First name</label>
+          {{ form.first_name }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Last name</label>
+          {{ form.last_name }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Email</label>
+          {{ form.email }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Confirm password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors|join:", " }}</div>{% endif %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-amber w-100 mt-4">Create account</button>
+    </form>
+    <p class="small mt-3 mb-0">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

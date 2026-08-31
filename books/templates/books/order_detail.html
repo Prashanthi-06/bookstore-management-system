@@ -1,0 +1,35 @@
+{% if order.notes %}
+  <h6 class="fw-bold mb-2 mt-3">Notes</h6>
+  <p class="small text-muted">{{ order.notes }}</p>
+{% endif %}
+
+{% if order.order_status == 'pending' or order.order_status == 'processing' %}
+  <form method="POST"
+        action="{% url 'cancel_order' order.order_id %}"
+        onsubmit="return confirm('Are you sure you want to cancel this order?');"
+        class="mt-4">
+
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-danger w-100">
+      Cancel Order
+    </button>
+  </form>
+
+{% elif order.order_status == 'cancelled' %}
+  <div class="card-panel p-3 mt-4 mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-danger">Cancelled</span>
+      <span class="small text-muted">
+        This order has been cancelled.
+      </span>
+    </div>
+  </div>
+{% endif %}
+
+<div class="mt-4">
+  <h6 class="fw-bold mb-2">Payment method</h6>
+  <p class="small text-muted mb-0">
+    {{ order.get_payment_method_display }}
+  </p>
+</div>

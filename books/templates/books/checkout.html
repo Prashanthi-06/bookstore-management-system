@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Checkout — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="shelf-label">Almost there</div>
+  <h1 class="mb-4">Checkout</h1>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card-panel p-4">
+        <h5 class="mb-3">Shipping details</h5>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full name</label>
+              {{ form.shipping_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              {{ form.shipping_phone }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              {{ form.shipping_address }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">City</label>
+              {{ form.shipping_city }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">State</label>
+              {{ form.shipping_state }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Pincode</label>
+              {{ form.shipping_pincode }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Payment method</label>
+              {{ form.payment_method }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Delivery notes (optional)</label>
+              {{ form.notes }}
+            </div>
+          </div>
+          {% if form.errors %}
+            <div class="alert alert-danger mt-3">Please correct the errors below and try again.</div>
+          {% endif %}
+          <button type="submit" class="btn btn-amber btn-lg mt-4 w-100">Place order</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card-panel p-4">
+        <h5 class="mb-3">Order summary</h5>
+        {% for item in items %}
+          <div class="d-flex justify-content-between small mb-2">
+            <span>{{ item.quantity }} × {{ item.book.title }}</span>
+            <span>₹{{ item.get_total|intcomma }}</span>
+          </div>
+        {% endfor %}
+        <hr class="receipt-rule">
+        <div class="d-flex justify-content-between fw-bold fs-5">
+          <span>Total</span>
+          <span>₹{{ cart.get_total|intcomma }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

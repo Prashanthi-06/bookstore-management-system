@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ book.title }} — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'book_list' %}">Books</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'book_list' %}?genre={{ book.genre.slug }}">{{ book.genre.name }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ book.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+    <div class="col-md-4">
+      {% if book.image %}
+        <img src="{{ book.image.url }}" alt="Cover of {{ book.title }}" class="img-fluid rounded shadow-sm w-100" style="aspect-ratio:2/3;object-fit:cover;">
+      {% else %}
+        <div class="catalog-cover-placeholder rounded" style="aspect-ratio:2/3;">{{ book.title }}</div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-8">
+      <div class="shelf-label">{{ book.genre.name }}</div>
+      <h1>{{ book.title }}</h1>
+      <p class="fs-5 text-muted">by <strong>{{ book.author.name }}</strong></p>
+
+      {% if book.total_reviews %}
+        <p class="rating-stars fs-5 mb-3" aria-label="Rated {{ book.average_rating }} out of 5">
+          {% for i in "12345" %}{% if forloop.counter <= book.average_rating|floatformat:"0" %}★{% else %}☆{% endif %}{% endfor %}
+          <span class="text-muted fs-6">{{ book.average_rating }} · {{ book.total_reviews }} review{{ book.total_reviews|pluralize }}</span>
+        </p>
+      {% else %}
+        <p class="text-muted mb-3">No reviews yet — be the first to review this book.</p>
+      {% endif %}
+
+      <p class="display-font fs-3 mb-3">
+        {% if book.has_discount %}
+          <span class="text-muted text-decoration-line-through fs-5">₹{{ book.price|intcomma }}</span>
+          <span class="text-danger">₹{{ book.discount_price|intcomma }}</span>
+          <span class="badge bg-danger align-middle">{{ book.discount_percent }}% off</span>
+        {% else %}
+          ₹{{ book.price|intcomma }}
+        {% endif %}
+      </p>
+
+      <p class="mb-4">{{ book.description|linebreaksbr }}</p>
+
+      <ul class="list-unstyled small text-muted mb-4">
+        {% if book.publisher %}<li><strong>Publisher:</strong> {{ book.publisher }}</li>{% endif %}
+        {% if book.pages %}<li><strong>Pages:</strong> {{ book.pages }}</li>{% endif %}
+        <li><strong>ISBN:</strong> {{ book.isbn }}</li>
+        {% if book.publication_date %}<li><strong>Published:</strong> {{ book.publication_date }}</li>{% endif %}
+        <li>
+          <strong>Availability:</strong>
+          {% if book.is_in_stock %}
+            <span class="text-success">In stock{% if book.is_low_stock %} — only {{ book.stock }} left{% endif %}</span>
+          {% else %}
+            <span class="text-danger">Out of stock</span>
+          {% endif %}
+        </li>
+      </ul>
+
+      <div class="d-flex gap-2 flex-wrap">
+        {% if book.is_in_stock %}
+          <form action="{% url 'cart_add' book.slug %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-amber btn-lg px-4">Add to cart</button>
+          </form>
+        {% else %}
+          <button class="btn btn-lg btn-secondary" disabled>Out of stock</button>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          <form action="{% url 'wishlist_toggle' book.slug %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-ink btn-lg px-4">
+              {% if in_wishlist %}♥ In wishlist{% else %}♡ Add to wishlist{% endif %}
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-ink btn-lg px-4">♡ Add to wishlist</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <hr class="receipt-rule my-5">
+
+  <div class="row">
+    <div class="col-lg-7">
+      <h2 class="mb-4">Reader reviews</h2>
+
+      {% if user.is_authenticated %}
+        {% if not user_has_reviewed %}
+          <div class="card-panel p-4 mb-4">
+            <h6 class="fw-bold mb-3">Write a review</h6>
+            <form action="{% url 'add_review' book.slug %}" method="post">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label for="id_rating" class="form-label">Rating</label>
+                {{ review_form.rating }}
+                <span class="rating-stars ms-2" data-rating-preview></span>
+              </div>
+              <div class="mb-3">
+                <label for="id_comment" class="form-label">Your review</label>
+                {{ review_form.comment }}
+              </div>
+              <button type="submit" class="btn btn-forest">Submit review</button>
+            </form>
+          </div>
+        {% else %}
+          <p class="text-muted">You've already reviewed this book — thank you!</p>
+        {% endif %}
+      {% else %}
+        <p class="text-muted mb-4"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to write a review.</p>
+      {% endif %}
+
+      {% for review in reviews %}
+        <div class="card-panel p-3 mb-3">
+          <div class="d-flex justify-content-between">
+            <strong>{{ review.user.username }}</strong>
+            <span class="rating-stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+          </div>
+          <p class="text-muted small mb-1">{{ review.created_at|date:"d M Y" }}</p>
+          <p class="mb-0">{{ review.comment }}</p>
+        </div>
+      {% empty %}
+        <p class="text-muted">No reviews yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="col-lg-5">
+      {% if related_books %}
+        <h2 class="mb-4">More in {{ book.genre.name }}</h2>
+        <div class="row row-cols-2 g-3">
+          {% for related in related_books %}
+            <div class="col">{% include 'books/_book_card.html' with book=related %}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

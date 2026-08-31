@@ -1,0 +1,328 @@
+/* ============================================================
+   Chapter & Verse — Bookstore visual identity
+   Palette: ink navy / warm paper / ochre amber / deep forest
+   Display face: Fraunces (editorial serif) · Body: Inter
+   Signature: catalog-card book tiles with a stamped corner
+   ============================================================ */
+
+:root {
+  --ink: #1c2541;
+  --ink-soft: #3a4468;
+  --paper: #f7f2e7;
+  --paper-dark: #ede2c8;
+  --paper-line: #ddd0ac;
+  --amber: #b8802f;
+  --amber-dark: #8f6222;
+  --forest: #3e6259;
+  --forest-dark: #2c4a43;
+  --rust: #9e3b34;
+  --cream-white: #fffdf8;
+
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+h1, h2, h3, h4, h5, .display-font {
+  font-family: var(--font-display);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+a { color: var(--forest); text-decoration: none; }
+a:hover { color: var(--amber-dark); }
+
+::selection { background: var(--amber); color: var(--cream-white); }
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 2000;
+  background: var(--ink); color: var(--cream-white); padding: .6rem 1rem;
+}
+.skip-link:focus { left: 1rem; top: 1rem; }
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------
+   Navbar — feels like a shop sign / spine label
+   --------------------------------------------------------------- */
+.site-header {
+  background: var(--ink);
+  border-bottom: 4px solid var(--amber);
+}
+
+.brand-mark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--cream-white) !important;
+  letter-spacing: 0.01em;
+}
+.brand-mark .brand-accent { color: var(--amber); }
+
+.site-header .nav-link {
+  color: rgba(255, 253, 248, 0.82) !important;
+  font-weight: 500;
+  font-size: 0.94rem;
+}
+.site-header .nav-link:hover,
+.site-header .nav-link.active {
+  color: var(--cream-white) !important;
+}
+
+.cart-badge {
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+
+.search-bar input {
+  background: rgba(255, 253, 248, 0.08);
+  border: 1px solid rgba(255, 253, 248, 0.25);
+  color: var(--cream-white);
+}
+.search-bar input::placeholder { color: rgba(255, 253, 248, 0.55); }
+.search-bar input:focus {
+  background: rgba(255, 253, 248, 0.14);
+  border-color: var(--amber);
+  color: var(--cream-white);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------- */
+.btn-amber {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--cream-white);
+  font-weight: 600;
+}
+.btn-amber:hover { background: var(--amber-dark); border-color: var(--amber-dark); color: var(--cream-white); }
+
+.btn-outline-ink {
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+  background: transparent;
+}
+.btn-outline-ink:hover { background: var(--ink); color: var(--cream-white); }
+
+.btn-forest {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--cream-white);
+  font-weight: 600;
+}
+.btn-forest:hover { background: var(--forest-dark); border-color: var(--forest-dark); color: var(--cream-white); }
+
+/* ---------------------------------------------------------------
+   Hero
+   --------------------------------------------------------------- */
+.hero {
+  background: linear-gradient(180deg, var(--ink) 0%, #233054 100%);
+  color: var(--cream-white);
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg, rgba(255,255,255,0.035) 0, rgba(255,255,255,0.035) 1px,
+    transparent 1px, transparent 46px
+  );
+  pointer-events: none;
+}
+.hero h1 { color: var(--cream-white); font-size: clamp(2.1rem, 4vw, 3.4rem); }
+.hero .lede { color: rgba(255,253,248,0.8); font-size: 1.15rem; max-width: 40rem; }
+.hero-stamp {
+  display: inline-block;
+  border: 2px solid var(--amber);
+  color: var(--amber);
+  padding: 0.15rem 0.7rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  transform: rotate(-2deg);
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------
+   Section labels — call-number style eyebrows
+   --------------------------------------------------------------- */
+.shelf-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--forest);
+  margin-bottom: 0.35rem;
+}
+.shelf-label::before {
+  content: "";
+  width: 22px; height: 2px; background: var(--forest);
+  display: inline-block;
+}
+
+/* ---------------------------------------------------------------
+   Signature: Catalog card book tiles
+   Perforated top edge + rotated ink-stamp corner badge
+   --------------------------------------------------------------- */
+.catalog-card {
+  background: var(--cream-white);
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  position: relative;
+  height: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+}
+.catalog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 24px -12px rgba(28, 37, 65, 0.35);
+}
+.catalog-card::before {
+  /* perforated edge */
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; height: 10px;
+  background-image: radial-gradient(circle, var(--paper) 2.5px, transparent 2.6px);
+  background-size: 14px 14px;
+  background-position: 6px 0;
+  background-color: var(--ink);
+}
+.catalog-card .card-body { padding-top: 1.1rem; }
+
+.catalog-cover {
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  object-fit: cover;
+  background: var(--paper-dark);
+  border-bottom: 1px solid var(--paper-line);
+}
+.catalog-cover-placeholder {
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--paper-dark);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 1rem;
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.stamp-badge {
+  position: absolute;
+  top: 14px; right: -30px;
+  background: var(--rust);
+  color: var(--cream-white);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 2.2rem;
+  transform: rotate(35deg);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+  z-index: 2;
+}
+.stamp-badge.featured { background: var(--forest); }
+.stamp-badge.low-stock { background: var(--amber-dark); }
+
+.catalog-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  margin-bottom: 0.15rem;
+}
+.catalog-author {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.4rem;
+}
+.catalog-price { font-family: var(--font-display); font-weight: 600; color: var(--ink); }
+.catalog-price .strike { color: var(--ink-soft); text-decoration: line-through; font-size: 0.85em; font-weight: 400; }
+.catalog-price .now { color: var(--rust); }
+
+.rating-stars { color: var(--amber); letter-spacing: 1px; }
+
+/* dotted receipt rule, used in cart/checkout summaries */
+.receipt-rule {
+  border: none;
+  border-top: 1.5px dashed var(--paper-line);
+  margin: 0.85rem 0;
+}
+
+/* ---------------------------------------------------------------
+   Genre chips
+   --------------------------------------------------------------- */
+.genre-chip {
+  display: inline-block;
+  border: 1.5px solid var(--paper-line);
+  background: var(--cream-white);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0 0.3rem 0.3rem 0;
+}
+.genre-chip.active,
+.genre-chip:hover {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--cream-white);
+}
+
+/* ---------------------------------------------------------------
+   Forms
+   --------------------------------------------------------------- */
+.form-control:focus, .form-select:focus {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 0.2rem rgba(62, 98, 89, 0.18);
+}
+
+.card-panel {
+  background: var(--cream-white);
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+}
+
+/* ---------------------------------------------------------------
+   Footer
+   --------------------------------------------------------------- */
+.site-footer {
+  background: var(--ink);
+  color: rgba(255,253,248,0.75);
+}
+.site-footer a { color: rgba(255,253,248,0.85); }
+.site-footer a:hover { color: var(--amber); }
+.site-footer h6 { color: var(--cream-white); font-family: var(--font-body); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .catalog-card, html { transition: none !important; scroll-behavior: auto !important; }
+}

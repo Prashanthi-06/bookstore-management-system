@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Your Cart — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="shelf-label">Your basket</div>
+  <h1 class="mb-4">Cart</h1>
+
+  {% if items %}
+    <div class="row g-4">
+      <div class="col-lg-8">
+        {% for item in items %}
+          <div class="card-panel p-3 mb-3 d-flex flex-row gap-3 align-items-center">
+            <a href="{% url 'book_detail' item.book.slug %}" class="flex-shrink-0">
+              {% if item.book.image %}
+                <img src="{{ item.book.image.url }}" alt="Cover of {{ item.book.title }}" style="width:64px;height:96px;object-fit:cover;" class="rounded">
+              {% else %}
+                <div class="catalog-cover-placeholder rounded" style="width:64px;height:96px;font-size:0.6rem;">{{ item.book.title }}</div>
+              {% endif %}
+            </a>
+            <div class="flex-grow-1">
+              <a href="{% url 'book_detail' item.book.slug %}" class="text-decoration-none"><h6 class="mb-1" style="color:var(--ink)">{{ item.book.title }}</h6></a>
+              <p class="small text-muted mb-1">by {{ item.book.author.name }}</p>
+              <p class="catalog-price mb-0">₹{{ item.book.get_display_price|intcomma }} each</p>
+            </div>
+            <form action="{% url 'cart_update' item.id %}" method="post" class="d-flex align-items-center gap-1">
+              {% csrf_token %}
+              <button type="button" class="btn btn-sm btn-outline-ink" data-qty-step="-1" aria-label="Decrease quantity">&minus;</button>
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.book.stock }}" class="form-control form-control-sm text-center" style="width:56px;" aria-label="Quantity for {{ item.book.title }}">
+              <button type="button" class="btn btn-sm btn-outline-ink" data-qty-step="1" aria-label="Increase quantity">+</button>
+            </form>
+            <div class="text-end" style="min-width:90px;">
+              <p class="fw-bold mb-1">₹{{ item.get_total|intcomma }}</p>
+              <form action="{% url 'cart_remove' item.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-link text-danger p-0">Remove</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+        <a href="{% url 'book_list' %}" class="btn btn-outline-ink">&larr; Continue browsing</a>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card-panel p-4">
+          <h5 class="mb-3">Order summary</h5>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Items ({{ cart.get_item_count }})</span>
+            <span>₹{{ cart.get_total|intcomma }}</span>
+          </div>
+          <hr class="receipt-rule">
+          <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+            <span>Total</span>
+            <span>₹{{ cart.get_total|intcomma }}</span>
+          </div>
+          <a href="{% url 'checkout' %}" class="btn btn-amber w-100 btn-lg">Proceed to checkout</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <h3>Your cart is empty.</h3>
+      <p class="text-muted">Find something worth reading.</p>
+      <a href="{% url 'book_list' %}" class="btn btn-amber">Browse books</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

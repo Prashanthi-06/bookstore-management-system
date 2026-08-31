@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Log In — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="mx-auto card-panel p-4" style="max-width:420px;">
+    <div class="shelf-label">Welcome back</div>
+    <h1 class="mb-4 fs-2">Log in</h1>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      {% if form.errors %}
+        <div class="alert alert-danger py-2 small">Your username and password didn't match. Please try again.</div>
+      {% endif %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-amber w-100">Log in</button>
+    </form>
+    <p class="small mt-3 mb-0"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+    <p class="small mb-0">New here? <a href="{% url 'register' %}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

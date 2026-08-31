@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Order Confirmed — Chapter & Verse{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="hero-stamp mb-3">Order confirmed</div>
+  <h1 class="mb-2">Thank you, {{ order.shipping_name }}!</h1>
+  <p class="text-muted mb-4">Your order <strong>{{ order.order_id }}</strong> has been placed and is now <strong>{{ order.get_order_status_display }}</strong>.</p>
+
+  <div class="card-panel p-4 mx-auto text-start" style="max-width:520px;">
+    {% for item in order.items.all %}
+      <div class="d-flex justify-content-between small mb-2">
+        <span>{{ item.quantity }} × {{ item.book_title }}</span>
+        <span>₹{{ item.get_total|intcomma }}</span>
+      </div>
+    {% endfor %}
+    <hr class="receipt-rule">
+    <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+      <span>Total paid</span>
+      <span>₹{{ order.total_amount|intcomma }}</span>
+    </div>
+    <p class="small text-muted mb-0">Shipping to: {{ order.shipping_address }}, {{ order.shipping_city }}, {{ order.shipping_state }} - {{ order.shipping_pincode }}</p>
+    <p class="small text-muted">Payment method: {{ order.get_payment_method_display }}</p>
+  </div>
+
+  <div class="mt-4 d-flex gap-3 justify-content-center">
+    <a href="{% url 'order_history' %}" class="btn btn-outline-ink">View my orders</a>
+    <a href="{% url 'book_list' %}" class="btn btn-amber">Keep browsing</a>
+  </div>
+</div>
+{% endblock %}
